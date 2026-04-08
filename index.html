@@ -1275,14 +1275,13 @@
 // ═══════════════════════════════════════
 // 🔥 COLLE TA CONFIG FIREBASE ICI
 const firebaseConfig = {
-  apiKey: "AIzaSyBX_-LuSG2qcEPfa3InHNyF8YYoDW1gPOg",
-  authDomain: "mes-recettes-d4002.firebaseapp.com",
-  projectId: "mes-recettes-d4002",
-  storageBucket: "mes-recettes-d4002.firebasestorage.app",
-  messagingSenderId: "10472811454",
-  appId: "1:10472811454:web:22490128ae3023825da7ef"
+  apiKey: "REMPLACE-MOI",
+  authDomain: "REMPLACE-MOI",
+  projectId: "REMPLACE-MOI",
+  storageBucket: "REMPLACE-MOI",
+  messagingSenderId: "REMPLACE-MOI",
+  appId: "REMPLACE-MOI"
 };
-
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -1451,6 +1450,127 @@ function doLogout() {
   showToast('Déconnecté !');
 }
 
+// ═══════════════════════════════════════
+// AUTH — Email / Mot de passe
+// ═══════════════════════════════════════
+let authMode = 'login'; // 'login' or 'register'
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const nameField = document.getElementById('authNameField');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  const forgotLink = document.getElementById('authForgot');
+
+  if (mode === 'register') {
+    tabRegister.style.background = 'var(--primary)';
+    tabRegister.style.color = 'white';
+    tabLogin.style.background = 'var(--bg-card)';
+    tabLogin.style.color = 'var(--text-secondary)';
+    nameField.style.display = 'block';
+    submitBtn.textContent = "Créer mon compte";
+    forgotLink.style.display = 'none';
+  } else {
+    tabLogin.style.background = 'var(--primary)';
+    tabLogin.style.color = 'white';
+    tabRegister.style.background = 'var(--bg-card)';
+    tabRegister.style.color = 'var(--text-secondary)';
+    nameField.style.display = 'none';
+    submitBtn.textContent = "Se connecter";
+    forgotLink.style.display = 'block';
+  }
+}
+
+async function doEmailAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const btn = document.getElementById('authSubmitBtn');
+
+  if (!email || !password) {
+    showToast('Remplissez l\'email et le mot de passe !');
+    return;
+  }
+
+  if (password.length < 6) {
+    showToast('Le mot de passe doit faire au moins 6 caractères');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Chargement...';
+
+  try {
+    if (authMode === 'register') {
+      const name = document.getElementById('authName').value.trim();
+      if (!name) {
+        showToast('Entrez un prénom ou pseudo !');
+        btn.disabled = false;
+        btn.textContent = "Créer mon compte";
+        return;
+      }
+      // Créer le compte
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      // Mettre à jour le profil avec le nom
+      await cred.user.updateProfile({ displayName: name });
+      // Forcer le refresh du currentUser
+      currentUser = {
+        uid: cred.user.uid,
+        name: name,
+        avatar: name[0].toUpperCase(),
+        photo: null,
+        email: cred.user.email
+      };
+      updateAuth();
+      renderAll();
+      showToast('Compte créé avec succès ! 🎉');
+    } else {
+      // Connexion
+      await auth.signInWithEmailAndPassword(email, password);
+      showToast('Connecté ! 👋');
+    }
+    closeModal('loginModal');
+    // Reset form
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authName').value = '';
+  } catch (e) {
+    console.error('Email auth error:', e);
+    const messages = {
+      'auth/email-already-in-use': 'Cet email est déjà utilisé — essayez de vous connecter',
+      'auth/invalid-email': 'Adresse email invalide',
+      'auth/weak-password': 'Mot de passe trop faible (6 caractères min.)',
+      'auth/user-not-found': 'Aucun compte avec cet email — créez-en un !',
+      'auth/wrong-password': 'Mot de passe incorrect',
+      'auth/invalid-credential': 'Email ou mot de passe incorrect',
+      'auth/too-many-requests': 'Trop de tentatives — réessayez plus tard',
+    };
+    showToast(messages[e.code] || 'Erreur : ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === 'register' ? "Créer mon compte" : "Se connecter";
+  }
+}
+
+async function doResetPassword() {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) {
+    showToast('Entrez votre email d\'abord !');
+    return;
+  }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    showToast('Email de réinitialisation envoyé ! 📧');
+  } catch (e) {
+    console.error('Reset error:', e);
+    if (e.code === 'auth/user-not-found') {
+      showToast('Aucun compte avec cet email');
+    } else {
+      showToast('Erreur : ' + e.message);
+    }
+  }
+}
+
 function updateAuth() {
   const bar = document.getElementById('authBar');
   if (currentUser) {
@@ -1463,7 +1583,7 @@ function updateAuth() {
       <button class="btn btn-ghost btn-sm" onclick="doLogout()">Déconnexion</button>
     `;
   } else {
-    bar.innerHTML = `<button class="btn btn-primary" onclick="doLogin()">🔑 Se connecter avec Google</button>`;
+    bar.innerHTML = `<button class="btn btn-primary" onclick="openModal('loginModal')">🔑 Se connecter</button>`;
   }
 }
 
