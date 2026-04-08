@@ -1129,16 +1129,51 @@
       <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
     </div>
     <div class="modal-body" style="text-align:center;">
-      <p style="color:var(--text-secondary); margin-bottom:24px; font-size:0.9rem;">
+      <p style="color:var(--text-secondary); margin-bottom:20px; font-size:0.9rem;">
         Connectez-vous pour ajouter des recettes, mettre en favoris et commenter.
       </p>
-      <button class="btn btn-primary" style="width:100%; padding:14px 24px; font-size:1rem;" onclick="closeModal('loginModal'); doLogin();">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px; height:20px; vertical-align:middle; margin-right:8px; background:white; border-radius:50%; padding:2px;">
-        Se connecter avec Google
+
+      <!-- Onglets Connexion / Inscription -->
+      <div style="display:flex; gap:0; margin-bottom:20px; border:1.5px solid var(--border); border-radius:var(--radius); overflow:hidden;">
+        <button id="tabLogin" class="btn" onclick="switchAuthTab('login')" style="flex:1; border:none; border-radius:0; background:var(--primary); color:white; padding:10px;">Connexion</button>
+        <button id="tabRegister" class="btn" onclick="switchAuthTab('register')" style="flex:1; border:none; border-radius:0; background:var(--bg-card); color:var(--text-secondary); padding:10px;">Inscription</button>
+      </div>
+
+      <!-- Formulaire Email/Mot de passe -->
+      <div style="text-align:left; margin-bottom:20px;">
+        <div id="authNameField" style="display:none; margin-bottom:12px;">
+          <label style="font-size:0.82rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Prénom / Pseudo</label>
+          <input type="text" id="authName" placeholder="Votre nom" style="width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius); font-family:var(--font-body); font-size:0.9rem; background:var(--bg-card); color:var(--text); outline:none;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.82rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Email</label>
+          <input type="email" id="authEmail" placeholder="votre@email.com" style="width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius); font-family:var(--font-body); font-size:0.9rem; background:var(--bg-card); color:var(--text); outline:none;">
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.82rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Mot de passe</label>
+          <input type="password" id="authPassword" placeholder="6 caractères minimum" style="width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:var(--radius); font-family:var(--font-body); font-size:0.9rem; background:var(--bg-card); color:var(--text); outline:none;"
+            onkeydown="if(event.key==='Enter') doEmailAuth()">
+        </div>
+        <button id="authSubmitBtn" class="btn btn-primary" style="width:100%; padding:12px 24px; font-size:0.95rem;" onclick="doEmailAuth()">
+          Se connecter
+        </button>
+        <p id="authForgot" style="font-size:0.78rem; color:var(--primary); margin-top:10px; cursor:pointer; text-decoration:underline;" onclick="doResetPassword()">
+          Mot de passe oublié ?
+        </p>
+      </div>
+
+      <!-- Séparateur -->
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+        <span style="font-size:0.8rem; color:var(--text-muted);">ou</span>
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+      </div>
+
+      <!-- Bouton Google -->
+      <button class="btn btn-ghost" style="width:100%; padding:12px 24px; font-size:0.9rem;" onclick="closeModal('loginModal'); doLogin();">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px; height:20px; vertical-align:middle; margin-right:8px;">
+        Continuer avec Google
       </button>
-      <p style="font-size:0.78rem; color:var(--text-muted); margin-top:16px;">
-        Votre nom et photo Google seront utilisés pour identifier vos recettes.
-      </p>
     </div>
   </div>
 </div>
